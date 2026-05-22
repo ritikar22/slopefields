@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Slope Fields — AP Calculus AB</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['\\(','\\)'], ['$','$']], displayMath: [['\\[','\\]'], ['$$','$$']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#0d0d12;
+  --bg2:#141419;
+  --bg3:#1a1a22;
+  --bg4:#20202b;
+  --accent:#8b7cf6;
+  --accent-dim:rgba(139,124,246,0.15);
+  --teal:#3dd9c5;
+  --teal-dim:rgba(61,217,197,0.12);
+  --amber:#f5a623;
+  --amber-dim:rgba(245,166,35,0.12);
+  --red:#f06060;
+  --green:#5ecb8a;
+  --text:#e2e0ed;
+  --text2:#8e8ca0;
+  --text3:#5c5a6e;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.12);
+  --radius:10px;
+  --radius-lg:14px;
+}
+
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;font-size:15px;line-height:1.6}
+
+/* ── LAYOUT ── */
+.app{max-width:900px;margin:0 auto;padding:2rem 1.25rem 4rem}
+
+/* ── HEADER ── */
+.header{margin-bottom:2rem}
+.header-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:.75rem}
+.title{font-family:'Lora',serif;font-size:2.4rem;font-weight:600;line-height:1.15;color:#fff}
+.title em{color:var(--accent);font-style:italic}
+.byline{font-size:.78rem;color:var(--text3);letter-spacing:.04em;text-transform:uppercase;margin-top:.3rem}
+.badge{display:inline-block;background:var(--accent-dim);color:var(--accent);border:0.5px solid var(--accent);border-radius:4px;padding:3px 9px;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.objective{background:var(--bg3);border:0.5px solid var(--border2);border-left:3px solid var(--teal);border-radius:0 var(--radius) var(--radius) 0;padding:.7rem 1.1rem;font-size:.85rem;color:var(--text2);line-height:1.65}
+.objective strong{color:var(--teal);font-weight:500}
+
+/* ── TABS ── */
+.tab-nav{display:flex;gap:0;border-bottom:0.5px solid var(--border);margin-bottom:2rem;overflow-x:auto;scrollbar-width:none}
+.tab-nav::-webkit-scrollbar{display:none}
+.tnav-btn{background:none;border:none;border-bottom:2px solid transparent;color:var(--text2);cursor:pointer;font-family:'Inter',sans-serif;font-size:.83rem;font-weight:500;padding:.65rem 1.15rem;white-space:nowrap;transition:color .15s,border-color .15s;letter-spacing:.02em}
+.tnav-btn:hover{color:var(--text)}
+.tnav-btn.on{color:var(--accent);border-bottom-color:var(--accent)}
+
+.tab-panel{display:none}
+.tab-panel.on{display:block;animation:fadein .18s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── TYPOGRAPHY ── */
+h2{font-family:'Lora',serif;font-size:1.45rem;font-weight:600;color:#fff;margin-bottom:.75rem}
+h3{font-size:.95rem;font-weight:600;color:var(--text);margin-bottom:.5rem}
+p{color:var(--text2);line-height:1.75;margin-bottom:.75rem;font-size:.9rem}
+p:last-child{margin-bottom:0}
+strong{color:var(--text);font-weight:500}
+
+/* ── MATH DISPLAY ── */
+.math-display{background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--radius);padding:.85rem 1.2rem;text-align:center;font-size:1.05rem;margin:1rem 0;overflow-x:auto}
+.math-inline{font-family:'IBM Plex Mono',monospace;font-size:.88rem;color:var(--amber);background:var(--amber-dim);border-radius:4px;padding:1px 6px}
+
+/* ── CARDS ── */
+.card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1rem}
+.card-label{font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.75rem}
+.card-teal .card-label{color:var(--teal)}
+.card-amber .card-label{color:var(--amber)}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+@media(max-width:580px){.two-col{grid-template-columns:1fr}}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-bottom:1rem}
+@media(max-width:640px){.three-col{grid-template-columns:1fr}}
+
+/* ── STEPS ── */
+.steps{display:flex;flex-direction:column;gap:.6rem}
+.step{display:flex;gap:.85rem;align-items:flex-start}
+.step-n{width:24px;height:24px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0;margin-top:1px;color:#fff}
+.step-body{color:var(--text2);font-size:.88rem;line-height:1.65;flex:1}
+.step-body strong{color:var(--text)}
+
+/* ── INFO CHIPS ── */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:1rem 0}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--teal-dim);border:0.5px solid rgba(61,217,197,.25);border-radius:5px;padding:3px 10px;font-size:.77rem;color:var(--teal)}
+
+/* ── INTERACTIVE CONTROLS ── */
+.controls{display:flex;flex-direction:column;gap:.55rem;margin-bottom:1rem}
+.ctrl-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ctrl-label{font-size:.8rem;color:var(--text2);min-width:90px;flex-shrink:0}
+.ctrl-row input[type=range]{flex:1;min-width:100px;accent-color:var(--accent);height:4px}
+.ctrl-val{font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:var(--amber);min-width:40px}
+.ctrl-row select{background:var(--bg3);border:0.5px solid var(--border2);color:var(--text);border-radius:6px;padding:5px 9px;font-size:.82rem;font-family:'Inter',sans-serif;cursor:pointer;flex:1}
+.ctrl-row select:focus{outline:none;border-color:var(--accent)}
+
+.btn{background:var(--bg3);border:0.5px solid var(--border2);color:var(--text2);border-radius:6px;padding:6px 14px;font-size:.8rem;cursor:pointer;font-family:'Inter',sans-serif;transition:border-color .15s,color .15s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn-accent{border-color:var(--accent);color:var(--accent)}
+.btn-accent:hover{background:var(--accent-dim)}
+.btn-teal{border-color:var(--teal);color:var(--teal)}
+.btn-teal:hover{background:var(--teal-dim)}
+
+/* ── CANVAS ── */
+.canvas-wrap{position:relative;border-radius:var(--radius-lg);overflow:hidden;background:#0a0a10;margin-bottom:1rem}
+#sfCanvas{display:block;width:100%;cursor:crosshair}
+.canvas-hint{font-size:.77rem;color:var(--text3);margin-bottom:.6rem;text-align:center}
+
+/* ── SLOPE TOOLTIP ── */
+.slope-info{background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--radius);padding:.6rem 1rem;font-size:.83rem;color:var(--text2);min-height:40px;transition:all .1s}
+
+/* ── EXAMPLES ── */
+.ex-nav{display:flex;gap:6px;margin-bottom:1.25rem;flex-wrap:wrap}
+.ex-btn{background:var(--bg3);border:0.5px solid var(--border);color:var(--text2);border-radius:6px;padding:5px 14px;font-size:.8rem;cursor:pointer;font-family:'Inter',sans-serif;transition:border-color .15s,color .15s}
+.ex-btn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+
+.ex-panel{display:none}
+.ex-panel.on{display:block;animation:fadein .18s ease}
+
+/* ── PRACTICE ── */
+.score-strip{display:flex;align-items:center;gap:1.25rem;background:var(--bg3);border:0.5px solid var(--border);border-radius:var(--radius);padding:.75rem 1.1rem;margin-bottom:1.25rem}
+.score-big{font-family:'IBM Plex Mono',monospace;font-size:1.6rem;color:var(--amber)}
+.score-meta{font-size:.78rem;color:var(--text2)}
+.progress-bar{flex:1;height:5px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:var(--amber);border-radius:3px;transition:width .3s ease}
+
+.pq{border-left:2px solid var(--accent);padding:.85rem 1rem .85rem 1.1rem;background:var(--bg2);border-radius:0 var(--radius) var(--radius) 0;margin-bottom:.9rem}
+.pq-text{font-size:.9rem;color:var(--text);margin-bottom:.7rem;line-height:1.65}
+.pq-choices{display:flex;flex-wrap:wrap;gap:7px}
+.choice{background:var(--bg3);border:0.5px solid var(--border2);color:var(--text2);border-radius:6px;padding:5px 15px;font-size:.83rem;cursor:pointer;font-family:'IBM Plex Mono',monospace;transition:background .12s,border-color .12s,color .12s}
+.choice:hover:not(.locked){border-color:var(--teal);color:var(--text)}
+.choice.correct{border-color:var(--green);background:rgba(94,203,138,.1);color:var(--green)}
+.choice.wrong{border-color:var(--red);background:rgba(240,96,96,.08);color:var(--red)}
+.choice.locked{cursor:default;opacity:.45}
+.pq-fb{font-size:.8rem;margin-top:.5rem;min-height:1.1rem}
+.pq-fb.ok{color:var(--green)}
+.pq-fb.bad{color:var(--red)}
+.sol-toggle{background:none;border:0.5px solid var(--border);color:var(--text3);border-radius:5px;padding:3px 9px;font-size:.75rem;cursor:pointer;font-family:'Inter',sans-serif;margin-top:.5rem;transition:border-color .12s,color .12s}
+.sol-toggle:hover{border-color:var(--teal);color:var(--teal)}
+.sol-body{background:var(--bg4);border-radius:7px;padding:.75rem 1rem;font-size:.83rem;color:var(--text2);line-height:1.7;margin-top:.5rem;display:none}
+.sol-body strong{color:var(--amber)}
+
+/* ── SUMMARY TABLE (concept) ── */
+.isocline-table{width:100%;border-collapse:collapse;font-size:.83rem;margin:1rem 0}
+.isocline-table th{color:var(--accent);font-weight:500;text-align:left;padding:.45rem .75rem;border-bottom:0.5px solid var(--border2)}
+.isocline-table td{color:var(--text2);padding:.4rem .75rem;border-bottom:0.5px solid var(--border)}
+.isocline-table tr:last-child td{border-bottom:none}
+.isocline-table td:first-child{font-family:'IBM Plex Mono',monospace;color:var(--amber);font-size:.82rem}
+
+/* ── ABOUT ── */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:560px){.about-grid{grid-template-columns:1fr}}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="title">Slope <em>Fields</em></div>
+        <div class="byline">AP Calculus AB &nbsp;·&nbsp; Differential Equations &nbsp;·&nbsp; [Your Name]</div>
+      </div>
+      <span class="badge">AP Calc AB</span>
+    </div>
+    <div class="objective">
+      <strong>Learning objective:</strong> After using this app, you should be able to sketch a slope field for a given differential equation, identify equilibrium solutions, trace solution curves using initial conditions, and match a slope field to its equation.
+    </div>
+  </div>
+
+  <!-- TAB NAV -->
+  <nav class="tab-nav" role="tablist" aria-label="App sections">
+    <button class="tnav-btn on" onclick="goTab('concept',this)">① Concept</button>
+    <button class="tnav-btn" onclick="goTab('examples',this)">② Worked Examples</button>
+    <button class="tnav-btn" onclick="goTab('interactive',this)">③ Visualizer</button>
+    <button class="tnav-btn" onclick="goTab('practice',this)">④ Practice</button>
+    <button class="tnav-btn" onclick="goTab('about',this)">⑤ About</button>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════
+       TAB 1 — CONCEPT
+  ═══════════════════════════════════════════ -->
+  <section id="tab-concept" class="tab-panel on" role="tabpanel">
+
+    <h2>What is a slope field?</h2>
+    <p>
+      A <strong>slope field</strong> (also called a <strong>direction field</strong>) is a visual representation of a first-order differential equation. Instead of solving the equation analytically, you draw a tiny line segment at each point \((x,y)\) in the plane whose slope equals \(\frac{dy}{dx}\) at that point.
+    </p>
+
+    <div class="math-display">
+      $$\frac{dy}{dx} = f(x,\,y)$$
+    </div>
+
+    <p>
+      At any point \((x_0, y_0)\), the value \(f(x_0,y_0)\) tells you the slope of the unique solution curve passing through that point. Plotting these slopes over a grid produces the slope field — a picture of all possible solution behaviors at once.
+    </p>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-label">Why it matters</div>
+        <p>Most differential equations can't be solved in closed form. A slope field lets you understand the qualitative behavior of solutions — whether they grow, decay, oscillate, or approach equilibria — without ever solving the equation.</p>
+      </div>
+      <div class="card card-teal">
+        <div class="card-label">Integral curves</div>
+        <p>A <strong>solution curve</strong> (also called an <strong>integral curve</strong>) is a smooth curve that is tangent to every slope-field segment it passes through. Given an initial condition \(y(x_0) = y_0\), exactly one solution curve passes through \((x_0,y_0)\).</p>
+      </div>
+    </div>
+
+    <h2>Isoclines</h2>
+    <p>
+      An <strong>isocline</strong> for value \(k\) is the set of all points where \(f(x,y) = k\) — i.e., where every segment has the same slope \(k\). The zero-isocline (where \(f(x,y)=0\)) is especially useful: all segments there are horizontal.
+    </p>
+
+    <div class="card card-amber">
+      <div class="card-label">Example: finding isoclines for \(\dfrac{dy}{dx} = x - y\)</div>
+      <table class="isocline-table">
+        <tr><th>Isocline (k)</th><th>Set of points where slope = k</th><th>Shape</th></tr>
+        <tr><td>k = 0</td><td>\(x - y = 0 \Rightarrow y = x\)</td><td>Line through origin, slope 1</td></tr>
+        <tr><td>k = 1</td><td>\(x - y = 1 \Rightarrow y = x-1\)</td><td>Parallel line, shifted down</td></tr>
+        <tr><td>k = −1</td><td>\(x - y = -1 \Rightarrow y = x+1\)</td><td>Parallel line, shifted up</td></tr>
+        <tr><td>k = 2</td><td>\(y = x - 2\)</td><td>Parallel line, shifted further down</td></tr>
+      </table>
+      <p style="font-size:.82rem;color:var(--text2);margin-top:.5rem">All isoclines are parallel lines. Segments along each line have the same tilt. This structure helps you sketch the field quickly by hand.</p>
+    </div>
+
+    <h2>Equilibrium solutions</h2>
+    <p>
+      For an <strong>autonomous</strong> differential equation \(\frac{dy}{dx} = f(y)\) (right-hand side depends only on \(y\)), an <strong>equilibrium solution</strong> is a constant function \(y = c\) where \(f(c) = 0\). In the slope field, equilibria appear as horizontal rows of horizontal segments.
+    </p>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-label">Stable equilibrium</div>
+        <p>Nearby solution curves are attracted toward it. In the slope field, segments above the equilibrium point down, and segments below point up.</p>
+        <div class="math-display" style="font-size:.85rem;">$$f(c)=0,\; f'(c) < 0$$</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Unstable equilibrium</div>
+        <p>Nearby solution curves diverge away from it. Segments above point up (away), and segments below point down (away).</p>
+        <div class="math-display" style="font-size:.85rem;">$$f(c)=0,\; f'(c) > 0$$</div>
+      </div>
+    </div>
+
+    <h2>How to sketch a slope field by hand</h2>
+    <div class="card">
+      <div class="steps">
+        <div class="step"><div class="step-n">1</div><div class="step-body"><strong>Set up a grid</strong> — choose a region (e.g., \(-3 \le x \le 3\), \(-3 \le y \le 3\)) and mark integer lattice points.</div></div>
+        <div class="step"><div class="step-n">2</div><div class="step-body"><strong>Find the zero-isocline</strong> first — solve \(f(x,y)=0\). Along this curve, draw horizontal segments. This gives you the field's "skeleton."</div></div>
+        <div class="step"><div class="step-n">3</div><div class="step-body"><strong>Evaluate \(f(x,y)\)</strong> at each grid point. Positive → upward tilt; negative → downward tilt; large magnitude → steep segment.</div></div>
+        <div class="step"><div class="step-n">4</div><div class="step-body"><strong>Draw short segments</strong> at each point with the computed slope. Segments should be short enough that they don't overlap their neighbors.</div></div>
+        <div class="step"><div class="step-n">5</div><div class="step-body"><strong>Trace solution curves</strong> — starting from an initial condition, sketch a smooth curve that flows tangent to the segments, like a river following current arrows.</div></div>
+      </div>
+    </div>
+
+    <h2>Key vocabulary</h2>
+    <div class="chips">
+      <span class="chip">slope field / direction field</span>
+      <span class="chip">isocline</span>
+      <span class="chip">zero-isocline</span>
+      <span class="chip">integral curve / solution curve</span>
+      <span class="chip">equilibrium solution</span>
+      <span class="chip">autonomous DE</span>
+      <span class="chip">initial condition</span>
+      <span class="chip">stable vs. unstable</span>
+    </div>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       TAB 2 — WORKED EXAMPLES
+  ═══════════════════════════════════════════ -->
+  <section id="tab-examples" class="tab-panel" role="tabpanel">
+
+    <h2>Worked Examples</h2>
+    <div class="ex-nav">
+      <button class="ex-btn on" onclick="showEx(0,this)">Example 1 — Evaluating at points</button>
+      <button class="ex-btn" onclick="showEx(1,this)">Example 2 — Autonomous DE</button>
+      <button class="ex-btn" onclick="showEx(2,this)">Example 3 — Tracing a solution</button>
+    </div>
+
+    <!-- Example 1 -->
+    <div id="ex0" class="ex-panel on">
+      <div class="card">
+        <div class="card-label">Example 1</div>
+        <p>Consider \(\dfrac{dy}{dx} = x - y\). Compute the slope at each of the following points and describe the segment direction: \((0,0)\), \((1,0)\), \((0,1)\), \((2,1)\), \((-1,2)\).</p>
+      </div>
+      <div class="card card-teal">
+        <div class="card-label">Step-by-step solution</div>
+        <div class="steps">
+          <div class="step"><div class="step-n">1</div><div class="step-body"><strong>At \((0,0)\):</strong> \(\frac{dy}{dx} = 0 - 0 = 0\). The segment is <strong>horizontal</strong>. This point lies on the zero-isocline \(y = x\).</div></div>
+          <div class="step"><div class="step-n">2</div><div class="step-body"><strong>At \((1,0)\):</strong> \(\frac{dy}{dx} = 1 - 0 = 1\). The segment tilts <strong>upward at 45°</strong>.</div></div>
+          <div class="step"><div class="step-n">3</div><div class="step-body"><strong>At \((0,1)\):</strong> \(\frac{dy}{dx} = 0 - 1 = -1\). The segment tilts <strong>downward at 45°</strong>.</div></div>
+          <div class="step"><div class="step-n">4</div><div class="step-body"><strong>At \((2,1)\):</strong> \(\frac{dy}{dx} = 2 - 1 = 1\). Upward at 45° again — same slope as \((1,0)\) because both have \(x-y=1\), placing them on the same isocline.</div></div>
+          <div class="step"><div class="step-n">5</div><div class="step-body"><strong>At \((-1,2)\):</strong> \(\frac{dy}{dx} = -1 - 2 = -3\). Steeply <strong>downward</strong>. The large magnitude means the solution is falling quickly here.</div></div>
+          <div class="step"><div class="step-n">6</div><div class="step-body"><strong>Observation:</strong> Points \((0,0)\) and \((1,1)\) and \((2,2)\) all lie on \(y = x\) and all have slope 0. The zero-isocline is the line \(y = x\). To the right of it (\(x > y\)), slopes are positive; to the left (\(x < y\)), slopes are negative.</div></div>
+        </div>
+      </div>
+      <div class="math-display">Zero-isocline: \(x - y = 0 \Longrightarrow y = x\)</div>
+    </div>
+
+    <!-- Example 2 -->
+    <div id="ex1" class="ex-panel">
+      <div class="card">
+        <div class="card-label">Example 2</div>
+        <p>Analyze the autonomous equation \(\dfrac{dy}{dx} = y(y-2)\). Find all equilibrium solutions, classify each as stable or unstable, and describe solution behavior in the regions \(y < 0\), \(0 < y < 2\), and \(y > 2\).</p>
+      </div>
+      <div class="card card-teal">
+        <div class="card-label">Step-by-step solution</div>
+        <div class="steps">
+          <div class="step"><div class="step-n">1</div><div class="step-body"><strong>Find equilibria:</strong> Set \(y(y-2) = 0\). Solutions: \(y = 0\) and \(y = 2\). These are the two equilibrium solutions — horizontal lines in the slope field where all segments are horizontal.</div></div>
+          <div class="step"><div class="step-n">2</div><div class="step-body"><strong>Sign analysis for \(y < 0\):</strong> Pick \(y = -1\): \((-1)(-3) = 3 > 0\). Slopes are <strong>positive</strong>, so solutions increase — moving away from \(y=0\) downward.</div></div>
+          <div class="step"><div class="step-n">3</div><div class="step-body"><strong>Sign analysis for \(0 < y < 2\):</strong> Pick \(y = 1\): \((1)(-1) = -1 < 0\). Slopes are <strong>negative</strong>, so solutions decrease — moving toward \(y=0\) from above.</div></div>
+          <div class="step"><div class="step-n">4</div><div class="step-body"><strong>Sign analysis for \(y > 2\):</strong> Pick \(y = 3\): \((3)(1) = 3 > 0\). Slopes are <strong>positive</strong>, so solutions increase — moving away from \(y=2\) upward.</div></div>
+          <div class="step"><div class="step-n">5</div><div class="step-body"><strong>Classify \(y = 0\):</strong> Below (\(y < 0\)), solutions go up toward 0. Above (\(0 < y < 2\)), solutions go down toward 0. Both sides approach \(y=0\). Therefore \(y = 0\) is <strong>stable</strong>.</div></div>
+          <div class="step"><div class="step-n">6</div><div class="step-body"><strong>Classify \(y = 2\):</strong> Below (\(0 < y < 2\)), solutions go down away from 2. Above (\(y > 2\)), solutions go up away from 2. Both sides flee \(y=2\). Therefore \(y = 2\) is <strong>unstable</strong>.</div></div>
+        </div>
+      </div>
+      <div class="math-display">Equilibria: \(y = 0\) (stable), \(\quad y = 2\) (unstable)</div>
+    </div>
+
+    <!-- Example 3 -->
+    <div id="ex2" class="ex-panel">
+      <div class="card">
+        <div class="card-label">Example 3</div>
+        <p>The slope field for \(\dfrac{dy}{dx} = 2x\) is given. Find the particular solution through the initial condition \(y(0) = 3\), then verify two points on the solution lie on the field.</p>
+      </div>
+      <div class="card card-teal">
+        <div class="card-label">Step-by-step solution</div>
+        <div class="steps">
+          <div class="step"><div class="step-n">1</div><div class="step-body"><strong>Observe the field structure:</strong> Since \(\frac{dy}{dx} = 2x\) depends only on \(x\), the slope is the same along any vertical line \(x = c\). At \(x=0\) all segments are horizontal; at \(x=1\) all segments have slope 2; at \(x=-1\) all have slope \(-2\). The field is symmetric about the \(y\)-axis.</div></div>
+          <div class="step"><div class="step-n">2</div><div class="step-body"><strong>Integrate both sides:</strong>
+            \[\int dy = \int 2x\, dx \implies y = x^2 + C\]
+            The general solution is a family of upward-opening parabolas.</div></div>
+          <div class="step"><div class="step-n">3</div><div class="step-body"><strong>Apply the initial condition \(y(0)=3\):</strong> \(3 = 0^2 + C \implies C = 3\).<br>The particular solution is \(y = x^2 + 3\).</div></div>
+          <div class="step"><div class="step-n">4</div><div class="step-body"><strong>Verify at \((1, 4)\):</strong> \(y = 1^2 + 3 = 4\). ✓ &nbsp; The field's slope there: \(2(1) = 2\). The solution's slope: \(y' = 2x = 2\). ✓ They match.</div></div>
+          <div class="step"><div class="step-n">5</div><div class="step-body"><strong>Verify at \((-2, 7)\):</strong> \(y = (-2)^2 + 3 = 7\). ✓ &nbsp; The field's slope: \(2(-2) = -4\). The solution's slope: \(y' = 2(-2) = -4\). ✓</div></div>
+        </div>
+      </div>
+      <div class="math-display">Particular solution: \(y = x^2 + 3\)</div>
+    </div>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       TAB 3 — INTERACTIVE VISUALIZER
+  ═══════════════════════════════════════════ -->
+  <section id="tab-interactive" class="tab-panel" role="tabpanel">
+
+    <h2>Interactive Slope Field Visualizer</h2>
+    <p>Select a differential equation, adjust the grid, then <strong>click anywhere on the canvas</strong> to trace a solution curve through that point using Euler's method. Each click adds a new curve in a different color.</p>
+
+    <div class="card">
+      <div class="controls">
+        <div class="ctrl-row">
+          <span class="ctrl-label">Equation</span>
+          <select id="deEq" onchange="rebuildField()">
+            <option value="x_minus_y">dy/dx = x − y</option>
+            <option value="x">dy/dx = x</option>
+            <option value="y">dy/dx = y</option>
+            <option value="neg_y">dy/dx = −y</option>
+            <option value="xy">dy/dx = xy</option>
+            <option value="sinx">dy/dx = sin(x)</option>
+            <option value="logistic">dy/dx = y(1 − y)</option>
+            <option value="y_times_y_minus_2">dy/dx = y(y − 2)</option>
+            <option value="2x">dy/dx = 2x</option>
+            <option value="x2_minus_y">dy/dx = x² − y</option>
+            <option value="neg_x_over_y">dy/dx = −x/y</option>
+          </select>
+        </div>
+        <div class="ctrl-row">
+          <span class="ctrl-label">Grid density</span>
+          <input type="range" id="density" min="8" max="24" value="16" step="1" oninput="densityLbl.textContent=this.value;rebuildField()">
+          <span class="ctrl-val" id="densityLbl">16</span>
+        </div>
+        <div class="ctrl-row">
+          <span class="ctrl-label">Segment length</span>
+          <input type="range" id="seglen" min="4" max="18" value="10" step="1" oninput="seglenLbl.textContent=this.value;rebuildField()">
+          <span class="ctrl-val" id="seglenLbl">10</span>
+        </div>
+        <div class="ctrl-row">
+          <button class="btn btn-accent" onclick="clearSolutionCurves()">Clear solution curves</button>
+          <button class="btn" onclick="showIsoclines=!showIsoclines;rebuildField()" id="isoBtnLabel">Show zero-isocline</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="canvas-hint">Click on the graph to trace a solution curve through that point</p>
+    <div class="canvas-wrap">
+      <canvas id="sfCanvas" height="500" aria-label="Interactive slope field visualization. Click to trace solution curves."></canvas>
+    </div>
+
+    <div class="slope-info" id="slopeInfo">
+      <span style="color:var(--text3)">Hover over the graph to read the slope at any point…</span>
+    </div>
+
+    <div class="card" style="margin-top:1rem">
+      <div class="card-label">How the solution curves are drawn</div>
+      <p style="font-size:.83rem">Each curve is traced using <strong>Euler's method</strong>: starting at your clicked point \((x_0, y_0)\), the algorithm takes small steps forward and backward along \(x\), updating \(y\) by \(\Delta y \approx f(x,y)\cdot\Delta x\) at each step. This is an approximation — finer steps give more accurate curves.</p>
+    </div>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       TAB 4 — PRACTICE
+  ═══════════════════════════════════════════ -->
+  <section id="tab-practice" class="tab-panel" role="tabpanel">
+
+    <h2>Practice Problems</h2>
+
+    <div class="score-strip">
+      <div>
+        <div class="score-big" id="scoreBig">0 / 5</div>
+        <div class="score-meta">correct answers</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+
+    <!-- Q1 -->
+    <div class="pq">
+      <div class="pq-text">
+        <strong>1.</strong> For \(\dfrac{dy}{dx} = 3x - y\), what is the slope at the point \((2, 4)\)?
+      </div>
+      <div class="pq-choices">
+        <button class="choice" onclick="check(0,this,'w')">−2</button>
+        <button class="choice" onclick="check(0,this,'c')">2</button>
+        <button class="choice" onclick="check(0,this,'w')">10</button>
+        <button class="choice" onclick="check(0,this,'w')">−10</button>
+      </div>
+      <div class="pq-fb" id="fb0"></div>
+      <button class="sol-toggle" onclick="toggleSol('s0',this)">Show solution</button>
+      <div class="sol-body" id="s0">
+        Substitute directly: \(\frac{dy}{dx} = 3(2) - 4 = 6 - 4 = \mathbf{2}\).<br>
+        The slope at \((2,4)\) is <strong>2</strong>, so the segment there tilts upward at the angle \(\arctan(2) \approx 63°\).
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="pq">
+      <div class="pq-text">
+        <strong>2.</strong> For the autonomous equation \(\dfrac{dy}{dx} = (y-1)(y+3)\), which values of \(y\) are equilibrium solutions?
+      </div>
+      <div class="pq-choices">
+        <button class="choice" onclick="check(1,this,'w')">y = 0 only</button>
+        <button class="choice" onclick="check(1,this,'w')">y = 1 only</button>
+        <button class="choice" onclick="check(1,this,'c')">y = 1 and y = −3</button>
+        <button class="choice" onclick="check(1,this,'w')">y = −1 and y = 3</button>
+      </div>
+      <div class="pq-fb" id="fb1"></div>
+      <button class="sol-toggle" onclick="toggleSol('s1',this)">Show solution</button>
+      <div class="sol-body" id="s1">
+        Set \(\frac{dy}{dx} = 0\): \((y-1)(y+3) = 0\).<br>
+        Factor: \(y - 1 = 0 \Rightarrow y = 1\), or \(y + 3 = 0 \Rightarrow y = -3\).<br>
+        <strong>Both y = 1 and y = −3</strong> are equilibrium solutions. In the slope field, segments along the horizontal lines \(y=1\) and \(y=-3\) are all horizontal.
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="pq">
+      <div class="pq-text">
+        <strong>3.</strong> A slope field has horizontal segments (slope = 0) along the parabola \(y = x^2\). Which differential equation could produce this field?
+      </div>
+      <div class="pq-choices">
+        <button class="choice" onclick="check(2,this,'w')">dy/dx = 2x</button>
+        <button class="choice" onclick="check(2,this,'c')">dy/dx = y − x²</button>
+        <button class="choice" onclick="check(2,this,'w')">dy/dx = x²</button>
+        <button class="choice" onclick="check(2,this,'w')">dy/dx = x + y</button>
+      </div>
+      <div class="pq-fb" id="fb2"></div>
+      <button class="sol-toggle" onclick="toggleSol('s2',this)">Show solution</button>
+      <div class="sol-body" id="s2">
+        Horizontal segments mean \(\frac{dy}{dx} = 0\). We need \(f(x,y) = 0\) precisely when \(y = x^2\).<br><br>
+        Check \(f(x,y) = y - x^2\): This equals 0 exactly when \(y = x^2\). ✓<br>
+        Check \(f(x,y) = 2x\): This is 0 only when \(x=0\), a vertical line — not a parabola.<br>
+        Check \(f(x,y) = x^2\): This is 0 only when \(x=0\).<br><br>
+        <strong>Answer: \(dy/dx = y - x^2\)</strong>.
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="pq">
+      <div class="pq-text">
+        <strong>4.</strong> You are looking at the slope field for \(\dfrac{dy}{dx} = -y\). You trace a solution starting at \((0, 2)\). Which best describes the behavior of this solution?
+      </div>
+      <div class="pq-choices">
+        <button class="choice" onclick="check(3,this,'w')">It increases toward \(+\infty\)</button>
+        <button class="choice" onclick="check(3,this,'c')">It decreases and approaches \(y = 0\)</button>
+        <button class="choice" onclick="check(3,this,'w')">It oscillates between 2 and −2</button>
+        <button class="choice" onclick="check(3,this,'w')">It immediately becomes negative</button>
+      </div>
+      <div class="pq-fb" id="fb3"></div>
+      <button class="sol-toggle" onclick="toggleSol('s3',this)">Show solution</button>
+      <div class="sol-body" id="s3">
+        For \(dy/dx = -y\): when \(y > 0\), the slope is negative, so the solution decreases. As \(y\) decreases toward 0, the slope also decreases in magnitude (approaching 0). The solution never reaches \(y = 0\) in finite time — it approaches it asymptotically.<br><br>
+        The general solution is \(y = Ce^{-x}\). With \(y(0) = 2\): \(C = 2\), so \(y = 2e^{-x}\), which decreases from 2 toward 0 as \(x \to \infty\). <strong>Answer: it decreases and approaches \(y = 0\)</strong>.
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="pq">
+      <div class="pq-text">
+        <strong>5.</strong> For \(\dfrac{dy}{dx} = -\dfrac{x}{y}\), what is the slope at \((3, -4)\), and what famous family of curves does this differential equation describe?
+      </div>
+      <div class="pq-choices">
+        <button class="choice" onclick="check(4,this,'w')">slope = −4/3, describes parabolas</button>
+        <button class="choice" onclick="check(4,this,'c')">slope = 3/4, describes circles</button>
+        <button class="choice" onclick="check(4,this,'w')">slope = 4/3, describes ellipses</button>
+        <button class="choice" onclick="check(4,this,'w')">slope = −3/4, describes hyperbolas</button>
+      </div>
+      <div class="pq-fb" id="fb4"></div>
+      <button class="sol-toggle" onclick="toggleSol('s4',this)">Show solution</button>
+      <div class="sol-body" id="s4">
+        Substitute: \(\frac{dy}{dx} = -\frac{3}{-4} = \frac{3}{4}\). The slope is <strong>3/4</strong>.<br><br>
+        To identify the family: separate variables: \(y\,dy = -x\,dx\). Integrate: \(\frac{y^2}{2} = -\frac{x^2}{2} + C_1\), so \(x^2 + y^2 = C\). This is the equation of a <strong>circle centered at the origin</strong>. The slope field for \(dy/dx = -x/y\) describes circles — the segments are always perpendicular to the radius, as expected for circles.
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       TAB 5 — ABOUT
+  ═══════════════════════════════════════════ -->
+  <section id="tab-about" class="tab-panel" role="tabpanel">
+
+    <h2>About this project</h2>
+
+    <div class="about-grid">
+      <div class="card">
+        <div class="card-label">Project info</div>
+        <div class="steps" style="gap:.5rem">
+          <div class="step"><div class="step-n" style="background:var(--teal)">T</div><div class="step-body"><strong>Topic:</strong> Slope Fields (AP Calculus AB)</div></div>
+          <div class="step"><div class="step-n" style="background:var(--amber)">N</div><div class="step-body"><strong>Name:</strong> [Your Name Here]</div></div>
+          <div class="step"><div class="step-n" style="background:var(--accent)">C</div><div class="step-body"><strong>Course:</strong> AP Calculus AB</div></div>
+        </div>
+      </div>
+      <div class="card card-teal">
+        <div class="card-label">Tools used</div>
+        <p style="font-size:.85rem">Built with <strong>Claude AI</strong> (code generation), vanilla HTML/CSS/JavaScript, Canvas API for the visualizer, and MathJax for typeset mathematics.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Full learning objectives</div>
+      <div class="steps">
+        <div class="step"><div class="step-n">1</div><div class="step-body">Compute \(\frac{dy}{dx} = f(x,y)\) at any point \((x_0, y_0)\) to determine the slope field segment at that point.</div></div>
+        <div class="step"><div class="step-n">2</div><div class="step-body">Identify isoclines — especially the zero-isocline — and use them to organize the sketch of a slope field.</div></div>
+        <div class="step"><div class="step-n">3</div><div class="step-body">Trace approximate solution curves through a slope field given an initial condition, following the tangent segments.</div></div>
+        <div class="step"><div class="step-n">4</div><div class="step-body">Find equilibrium solutions of autonomous DEs and classify them as stable or unstable using sign analysis.</div></div>
+        <div class="step"><div class="step-n">5</div><div class="step-body">Match a slope field to its differential equation by reasoning about where slopes are zero, positive, negative, or undefined.</div></div>
+      </div>
+    </div>
+
+    <div class="card card-amber">
+      <div class="card-label">AP Exam connection</div>
+      <p style="font-size:.85rem">Slope fields appear on both the AB and BC AP Calculus exams. On the free-response section, you may be asked to sketch a slope field at given points, match a field to its equation, or trace a solution curve through a given initial condition. On the multiple-choice section, slope field questions often test whether you can identify the DE from qualitative features of the field — symmetry, where segments are horizontal, and equilibrium behavior.</p>
+    </div>
+
+  </section>
+
+</div><!-- /app -->
+
+<script>
+/* ── TAB SWITCHING ── */
+function goTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tnav-btn').forEach(b => b.classList.remove('on'));
+  document.getElementById('tab-' + name).classList.add('on');
+  btn.classList.add('on');
+  if (name === 'interactive') { setTimeout(resizeCanvas, 50); }
+}
+
+/* ── EXAMPLE SWITCHING ── */
+function showEx(idx, btn) {
+  [0,1,2].forEach(i => {
+    document.getElementById('ex'+i).classList.toggle('on', i === idx);
+  });
+  document.querySelectorAll('.ex-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  if (window.MathJax) MathJax.typesetPromise();
+}
+
+/* ── DIFFERENTIAL EQUATIONS ── */
+const DE_FNS = {
+  x_minus_y:       (x,y) => x - y,
+  x:               (x,y) => x,
+  y:               (x,y) => y,
+  neg_y:           (x,y) => -y,
+  xy:              (x,y) => x * y,
+  sinx:            (x,y) => Math.sin(x),
+  logistic:        (x,y) => y * (1 - y),
+  y_times_y_minus_2: (x,y) => y * (y - 2),
+  '2x':            (x,y) => 2 * x,
+  x2_minus_y:      (x,y) => x*x - y,
+  neg_x_over_y:    (x,y) => (Math.abs(y) < 0.05 ? NaN : -x / y)
+};
+
+const DE_LABELS = {
+  x_minus_y: 'dy/dx = x − y',
+  x: 'dy/dx = x',
+  y: 'dy/dx = y',
+  neg_y: 'dy/dx = −y',
+  xy: 'dy/dx = xy',
+  sinx: 'dy/dx = sin(x)',
+  logistic: 'dy/dx = y(1 − y)',
+  y_times_y_minus_2: 'dy/dx = y(y − 2)',
+  '2x': 'dy/dx = 2x',
+  x2_minus_y: 'dy/dx = x² − y',
+  neg_x_over_y: 'dy/dx = −x/y'
+};
+
+/* ── CANVAS SETUP ── */
+const canvas = document.getElementById('sfCanvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+const X_MIN = -4, X_MAX = 4, Y_MIN = -3.5, Y_MAX = 3.5;
+let solutionCurves = [];
+let showIsoclines = false;
+let currentFnKey = 'x_minus_y';
+
+function resizeCanvas() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  W = rect.width;
+  H = Math.min(Math.round(W * 0.58), 520);
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawAll();
+}
+
+function toCanvas(wx, wy) {
+  return [
+    (wx - X_MIN) / (X_MAX - X_MIN) * W,
+    H - (wy - Y_MIN) / (Y_MAX - Y_MIN) * H
+  ];
+}
+
+function toWorld(cx, cy) {
+  return [
+    X_MIN + cx / W * (X_MAX - X_MIN),
+    Y_MIN + (H - cy) / H * (Y_MAX - Y_MIN)
+  ];
+}
+
+function drawGrid() {
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+  ctx.lineWidth = 0.5;
+  for (let xw = Math.ceil(X_MIN); xw <= X_MAX; xw++) {
+    const [cx] = toCanvas(xw, 0);
+    ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
+  }
+  for (let yw = Math.ceil(Y_MIN); yw <= Y_MAX; yw++) {
+    const [,cy] = toCanvas(0, yw);
+    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
+  }
+  // axes
+  ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+  ctx.lineWidth = 1;
+  const [ax0] = toCanvas(0, 0); const [,ay0] = toCanvas(0, 0);
+  ctx.beginPath(); ctx.moveTo(ax0, 0); ctx.lineTo(ax0, H); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, ay0); ctx.lineTo(W, ay0); ctx.stroke();
+
+  // axis labels
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.font = '11px IBM Plex Mono, monospace';
+  ctx.textAlign = 'center';
+  for (let xw = Math.ceil(X_MIN); xw <= X_MAX; xw++) {
+    if (xw === 0) continue;
+    const [cx, cy] = toCanvas(xw, 0);
+    ctx.fillText(xw, cx, cy + 14);
+  }
+  ctx.textAlign = 'right';
+  for (let yw = Math.ceil(Y_MIN); yw <= Y_MAX; yw++) {
+    if (yw === 0) continue;
+    const [cx, cy] = toCanvas(0, yw);
+    ctx.fillText(yw, cx - 5, cy + 4);
+  }
+}
+
+function drawField() {
+  const n = parseInt(document.getElementById('density').value);
+  const sl = parseInt(document.getElementById('seglen').value);
+  const fn = DE_FNS[currentFnKey];
+
+  const xs = Array.from({length: n+1}, (_,i) => X_MIN + i*(X_MAX-X_MIN)/n);
+  const ys = Array.from({length: n+1}, (_,j) => Y_MIN + j*(Y_MAX-Y_MIN)/n);
+
+  for (const wx of xs) {
+    for (const wy of ys) {
+      const slope = fn(wx, wy);
+      if (!isFinite(slope)) continue;
+      const angle = Math.atan(slope);
+      const [px, py] = toCanvas(wx, wy);
+      const hw = sl * Math.cos(angle) / 2;
+      const hh = sl * Math.sin(angle) / 2;
+      const mag = Math.min(Math.abs(slope), 4) / 4;
+      // color gradient: low slope = cool blue, high slope = warm purple
+      const r = Math.round(80 + mag * 120);
+      const g = Math.round(100 + (1-mag) * 80);
+      const b = Math.round(200 + mag * 55);
+      ctx.strokeStyle = `rgba(${r},${g},${b},0.72)`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(px - hw, py + hh);
+      ctx.lineTo(px + hw, py - hh);
+      ctx.stroke();
+    }
+  }
+}
+
+function drawIsocline() {
+  if (!showIsoclines) return;
+  const fn = DE_FNS[currentFnKey];
+  const steps = 300;
+  const dx = (X_MAX - X_MIN) / steps;
+  ctx.strokeStyle = 'rgba(61,217,197,0.55)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 4]);
+
+  // sample along a grid to find zero-crossings
+  const gridN = 120;
+  for (let i = 0; i <= gridN; i++) {
+    const wx = X_MIN + i * (X_MAX - X_MIN) / gridN;
+    for (let j = 0; j <= gridN; j++) {
+      const wy = Y_MIN + j * (Y_MAX - Y_MIN) / gridN;
+      const v = fn(wx, wy);
+      const wy2 = Y_MIN + (j+1) * (Y_MAX - Y_MIN) / gridN;
+      if (j < gridN) {
+        const v2 = fn(wx, wy2);
+        if (isFinite(v) && isFinite(v2) && v * v2 < 0) {
+          const yCross = wy - v * (wy2 - wy) / (v2 - v);
+          const [px, py] = toCanvas(wx, yCross);
+          ctx.beginPath(); ctx.arc(px, py, 1.5, 0, Math.PI*2); ctx.fillStyle='rgba(61,217,197,0.5)'; ctx.fill();
+        }
+      }
+    }
+  }
+  ctx.setLineDash([]);
+}
+
+const CURVE_COLORS = ['#f5a623','#3dd9c5','#ff6b9d','#a3e635','#60a5fa','#e879f9','#fb923c'];
+
+function drawCurve(wx0, wy0, color) {
+  const fn = DE_FNS[currentFnKey];
+  const dt = 0.02;
+  const maxSteps = 800;
+
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+
+  // forward
+  ctx.beginPath();
+  let x = wx0, y = wy0;
+  ctx.moveTo(...toCanvas(x, y));
+  for (let i = 0; i < maxSteps; i++) {
+    const k = fn(x, y);
+    if (!isFinite(k) || Math.abs(k) > 60) break;
+    x += dt; y += k * dt;
+    if (x > X_MAX + 0.5 || y > Y_MAX * 2 || y < Y_MIN * 2) break;
+    ctx.lineTo(...toCanvas(x, y));
+  }
+  ctx.stroke();
+
+  // backward
+  ctx.beginPath();
+  x = wx0; y = wy0;
+  ctx.moveTo(...toCanvas(x, y));
+  for (let i = 0; i < maxSteps; i++) {
+    const k = fn(x, y);
+    if (!isFinite(k) || Math.abs(k) > 60) break;
+    x -= dt; y -= k * dt;
+    if (x < X_MIN - 0.5 || y > Y_MAX * 2 || y < Y_MIN * 2) break;
+    ctx.lineTo(...toCanvas(x, y));
+  }
+  ctx.stroke();
+
+  // dot at initial point
+  const [dotX, dotY] = toCanvas(wx0, wy0);
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(dotX, dotY, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#0d0d12'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(dotX, dotY, 5, 0, Math.PI * 2); ctx.stroke();
+}
+
+function drawAll() {
+  ctx.clearRect(0, 0, W, H);
+  drawGrid();
+  drawField();
+  drawIsocline();
+  solutionCurves.forEach(c => drawCurve(c.x, c.y, c.color));
+}
+
+function rebuildField() {
+  currentFnKey = document.getElementById('deEq').value;
+  document.getElementById('isoBtnLabel').textContent = showIsoclines ? 'Hide zero-isocline' : 'Show zero-isocline';
+  drawAll();
+}
+
+function clearSolutionCurves() {
+  solutionCurves = [];
+  drawAll();
+}
+
+canvas.addEventListener('click', function(e) {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const sx = (e.clientX - rect.left);
+  const sy = (e.clientY - rect.top);
+  const [wx, wy] = toWorld(sx, sy);
+  const color = CURVE_COLORS[solutionCurves.length % CURVE_COLORS.length];
+  solutionCurves.push({x: wx, y: wy, color});
+  drawAll();
+});
+
+canvas.addEventListener('mousemove', function(e) {
+  const rect = canvas.getBoundingClientRect();
+  const [wx, wy] = toWorld(e.clientX - rect.left, e.clientY - rect.top);
+  const fn = DE_FNS[currentFnKey];
+  const slope = fn(wx, wy);
+  const label = DE_LABELS[currentFnKey];
+  const slopeStr = isFinite(slope) ? slope.toFixed(3) : 'undefined';
+  document.getElementById('slopeInfo').innerHTML =
+    `At <b style="color:var(--amber)">(${wx.toFixed(2)}, ${wy.toFixed(2)})</b> &nbsp;—&nbsp; ${label} &nbsp;=&nbsp; <b style="color:var(--teal)">${slopeStr}</b>`;
+});
+
+window.addEventListener('resize', () => {
+  if (document.getElementById('tab-interactive').classList.contains('on')) {
+    resizeCanvas();
+  }
+});
+
+/* init canvas after fonts/DOM load */
+window.addEventListener('load', () => {
+  setTimeout(resizeCanvas, 100);
+});
+
+/* also init if tab is clicked */
+document.querySelector('[onclick*="interactive"]').addEventListener('click', () => {
+  setTimeout(resizeCanvas, 60);
+});
+
+/* ── PRACTICE ── */
+const answered = [null, null, null, null, null];
+
+function check(idx, btn, result) {
+  const container = btn.closest('.pq-choices');
+  if (container.querySelector('.correct') || container.dataset.done) return;
+  container.dataset.done = 1;
+  const fb = document.getElementById('fb' + idx);
+  if (result === 'c') {
+    btn.classList.add('correct');
+    fb.textContent = '✓ Correct!';
+    fb.className = 'pq-fb ok';
+    answered[idx] = true;
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent = '✗ Not quite. Check the solution below.';
+    fb.className = 'pq-fb bad';
+    answered[idx] = false;
+    container.querySelectorAll('.choice').forEach(b => {
+      if (!b.classList.contains('wrong')) b.classList.add('locked');
+    });
+  }
+  updateScore();
+  if (window.MathJax) MathJax.typesetPromise();
+}
+
+function updateScore() {
+  const n = answered.filter(v => v === true).length;
+  const total = answered.filter(v => v !== null).length;
+  document.getElementById('scoreBig').textContent = n + ' / 5';
+  document.getElementById('progressFill').style.width = (n / 5 * 100) + '%';
+}
+
+function toggleSol(id, btn) {
+  const el = document.getElementById(id);
+  const open = el.style.display === 'block';
+  el.style.display = open ? 'none' : 'block';
+  btn.textContent = open ? 'Show solution' : 'Hide solution';
+  if (!open && window.MathJax) MathJax.typesetPromise();
+}
+</script>
+</body>
+</html>
